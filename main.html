@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Monkey Theorem</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .probability {
+            font-size: 0.9rem;
+            color: #764ba2;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-button:active {
+            transform: translateY(0);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .enter-icon {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        .letter-container {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            height: 400px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            letter-spacing: 2px;
+            overflow-y: auto;
+        }
+
+        .letter-container.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .highlight {
+            background-color: #ffeb3b;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .counter {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .counter span {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            min-height: 30px;
+        }
+
+        .status.success {
+            color: #4caf50;
+        }
+
+        .status.running {
+            color: #ff9800;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .description {
+                font-size: 1rem;
+            }
+
+            .letter-container {
+                padding: 20px;
+                font-size: 0.95rem;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .description {
+                font-size: 0.9rem;
+            }
+
+            .start-button {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+
+            .letter-container {
+                padding: 15px;
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Infinite Monkey Theorem</h1>
+        <p class="description">Let's see how long it will take monkey to type your word</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="name">Your Word:</label>
+                <input type="text" id="name" placeholder="Type your word here">
+                <div class="probability" id="probability"></div>
+            </div>
+
+            <button class="start-button" id="startBtn">
+                <svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 10l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20 4v7a4 4 0 01-4 4H4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Start
+            </button>
+        </div>
+
+        <div class="letter-container empty" id="letterContainer">
+            Random letters will appear here...
+        </div>
+
+        <div class="counter">
+            Letters generated: <span id="letterCount">0</span>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let letterCount = 0;
+        let animationFrame;
+
+        const nameInput = document.getElementById('name');
+        const startBtn = document.getElementById('startBtn');
+        const letterContainer = document.getElementById('letterContainer');
+        const letterCountDisplay = document.getElementById('letterCount');
+        const probabilityDisplay = document.getElementById('probability');
+        const statusDisplay = document.getElementById('status');
+
+        // Calculate and display probability
+        nameInput.addEventListener('input', () => {
+            const name = nameInput.value.trim().toLowerCase().replace(/[^a-z]/g, '');
+            
+            if (name.length === 0) {
+                probabilityDisplay.textContent = '';
+                return;
+            }
+
+            const probability = Math.pow(1/26, name.length);
+            const expected = Math.pow(26, name.length);
+            
+            if (probability < 0.00000001) {
+                probabilityDisplay.textContent = `Probability: 1 in ${expected.toExponential(2)} (${probability.toExponential(2)})`;
+            } else {
+                probabilityDisplay.textContent = `Probability: 1 in ${Math.round(expected)} (${(probability * 100).toFixed(6)}%)`;
+            }
+        });
+
+        // Generate random letter
+        function getRandomLetter() {
+            const charCode = Math.floor(Math.random() * 26) + 97; // a-z
+            return String.fromCharCode(charCode);
+        }
+
+        // Main generation loop
+        function generateLetters() {
+            const targetName = nameInput.value.trim().toLowerCase().replace(/[^a-z]/g, '');
+            
+            if (!targetName) {
+                alert('Please enter a name!');
+                return;
+            }
+
+            isRunning = true;
+            startBtn.disabled = true;
+            startBtn.textContent = 'Running...';
+            letterCount = 0;
+            letterContainer.classList.remove('empty');
+            letterContainer.textContent = '';
+            statusDisplay.textContent = 'Generating random letters...';
+            statusDisplay.className = 'status running';
+
+            // Only keep enough letters to fill the container (increased for wide screens)
+            const maxBufferSize = 2000;
+            let buffer = '';
+            let recentLetters = ''; // For pattern matching
+            let batchSize = 100000; // Process 100,000 letters per frame
+            let updateInterval = 0;
+            let foundAtPosition = -1;
+            let continueAfterFound = false;
+            let additionalLettersNeeded = 0;
+            let finalText = '';
+            
+            function generateBatch() {
+                if (!isRunning) return;
+
+                for (let i = 0; i < batchSize; i++) {
+                    const letter = getRandomLetter();
+                    letterCount++;
+                    
+                    // Only keep recent letters for pattern matching
+                    recentLetters += letter;
+                    if (recentLetters.length > targetName.length) {
+                        recentLetters = recentLetters.slice(-targetName.length);
+                    }
+
+                    // Add to display buffer
+                    buffer += letter;
+                    
+                    // Trim buffer to max size (keep last N letters)
+                    if (buffer.length > maxBufferSize) {
+                        buffer = buffer.slice(-maxBufferSize);
+                    }
+
+                    // Check if we just found the name
+                    if (foundAtPosition === -1 && recentLetters.toLowerCase() === targetName) {
+                        foundAtPosition = letterCount - targetName.length;
+                        continueAfterFound = true;
+                        additionalLettersNeeded = 350;
+                        finalText = buffer; // Save all context up to this point
+                        statusDisplay.textContent = 'Found! Adding context...';
+                    }
+
+                    // If we're in the "continue after found" mode
+                    if (continueAfterFound) {
+                        finalText += letter;
+                        additionalLettersNeeded--;
+                        if (additionalLettersNeeded <= 0) {
+                            // Now highlight and stop
+                            const highlightPosition = finalText.length - 350 - targetName.length;
+                            highlightNameInText(finalText, targetName, highlightPosition);
+                            letterCountDisplay.textContent = letterCount.toLocaleString();
+                            statusDisplay.textContent = `Found "${targetName}" after ${(foundAtPosition + targetName.length).toLocaleString()} letters!`;
+                            statusDisplay.className = 'status success';
+                            isRunning = false;
+                            startBtn.disabled = false;
+                            startBtn.innerHTML = `<svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 10l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M20 4v7a4 4 0 01-4 4H4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>Start`;
+                            
+                            // Scroll to center the highlighted name
+                            setTimeout(() => {
+                                const highlightElement = letterContainer.querySelector('.highlight');
+                                if (highlightElement) {
+                                    highlightElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }
+                            }, 100);
+                            return;
+                        }
+                    }
+                }
+
+                // Update display only occasionally for performance (every 10 frames)
+                updateInterval++;
+                if (updateInterval % 10 === 0) {
+                    letterContainer.textContent = buffer;
+                    letterCountDisplay.textContent = letterCount.toLocaleString();
+                    letterContainer.scrollTop = letterContainer.scrollHeight;
+                }
+
+                // Continue generating
+                animationFrame = requestAnimationFrame(generateBatch);
+            }
+
+            generateBatch();
+        }
+
+        // Separate function for final highlighting
+        function highlightNameInText(text, targetName, position) {
+            const before = text.slice(0, position);
+            const match = text.slice(position, position + targetName.length);
+            const after = text.slice(position + targetName.length);
+            
+            letterContainer.classList.remove('empty');
+            letterContainer.innerHTML = before + '<span class="highlight">' + match + '</span>' + after;
+        }
+
+        // Start button click handler
+        startBtn.addEventListener('click', () => {
+            if (isRunning) {
+                isRunning = false;
+                cancelAnimationFrame(animationFrame);
+                startBtn.disabled = false;
+                startBtn.innerHTML = `<svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 10l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M20 4v7a4 4 0 01-4 4H4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>Start`;
+                statusDisplay.textContent = 'Stopped';
+                statusDisplay.className = 'status';
+            } else {
+                generateLetters();
+            }
+        });
+    </script>
+</body>
+</html>
